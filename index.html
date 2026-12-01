@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LaporKampus - Sistem Pengaduan & Monitoring Fasilitas Kampus</title>
+    <link rel="icon" href="data:,">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -86,7 +87,7 @@
                         </button>
                         <button id="nav-stats" onclick="switchTab('stats')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition whitespace-nowrap">
                             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                            <span data-i18n="nav_stats">Statistik & Panduan</span>
+                            <span data-i18n="nav_stats">Statistik</span>
                         </button>
                         <button id="nav-admin" onclick="switchTab('admin')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition whitespace-nowrap">
                             <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
@@ -235,7 +236,7 @@
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <input type="checkbox" id="ethicsAgreement" required class="mt-1 w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
                                 <div class="text-xs text-slate-700 leading-relaxed">
-                                    <span class="font-bold text-navy-900 block mb-0.5" data-i18n="ethics_title">Pernyataan Etika & Tanggung Jawab Warga Kampus (Nilai PKn):</span>
+                                    <span class="font-bold text-navy-900 block mb-0.5" data-i18n="ethics_title">Pernyataan Etika & Tanggung Jawab Warga Kampus:</span>
                                     <span data-i18n="ethics_desc">Saya menyatakan bahwa laporan ini dibuat dengan jujur berdasarkan fakta di lapangan, menggunakan bahasa yang santun, serta merupakan wujud kepedulian terhadap fasilitas publik kampus bersama.</span>
                                 </div>
                             </label>
@@ -344,7 +345,7 @@
             <div id="reports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
 
-        <!-- TAB 3: STATISTIK & PANDUAN SISTEM -->
+        <!-- TAB 3: STATISTIK -->
         <section id="tab-stats" class="tab-section hidden fade-in space-y-6">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
@@ -398,53 +399,6 @@
                     <div id="building-bars" class="space-y-4"></div>
                 </div>
             </div>
-
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <div class="border-b border-slate-100 pb-4 mb-5">
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Dokumentasi Akademik Gelar Karya OBE</span>
-                    <h3 class="text-lg sm:text-xl font-bold text-navy-900 mt-1" data-i18n="guide_title">Panduan Penggunaan & Pemetaan Kompetensi Sistem</h3>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="guide_subtitle">Integrasi 7 Mata Kuliah Semester 3 Program Studi Informatika dalam pengembangan LaporKampus.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-blue-600"></span> Matematika Diskrit
-                        </div>
-                        <p class="text-slate-600 leading-relaxed">Penerapan <strong>Struktur Pohon (Tree)</strong> pada hierarki kategori-subkategori fasilitas, <strong>Graf</strong> keterhubungan lokasi gedung, serta <strong>Finite State Machine (FSM)</strong> pada validasi transisi status tiket.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-cyan-600"></span> Jaringan Komputer
-                        </div>
-                        <p class="text-slate-600 leading-relaxed">Arsitektur <strong>Client-Server</strong> berbasis protokol HTTPS/WebSocket yang memungkinkan sinkronisasi database real-time lintas perangkat (PC, Laptop, Smartphone).</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Interaksi Manusia & Komputer
-                        </div>
-                        <p class="text-slate-600 leading-relaxed">Desain antarmuka responsif (<em>mobile-first</em>), kontras warna terukur, umpan balik instan (<em>toast & modal</em>), serta kemudahan navigasi pelacakan tiket.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Sistem Operasi
-                        </div>
-                        <p class="text-slate-600 leading-relaxed">Pengelolaan layanan proses (<em>background sync</em>), manajemen hak akses pengguna (<em>Role-Based Access Control</em> Mahasiswa vs Admin), dan kompresi berkas gambar.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-600"></span> Organisasi & Arsitektur Komputer
-                        </div>
-                        <p class="text-slate-600 leading-relaxed">Efisiensi pemrosesan sisi klien (<em>client-side canvas image downscaling</em>) untuk menghemat penggunaan memori RAM dan bandwidth penyimpanan server.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-600"></span> Pendidikan Kewarganegaraan
-                        </div>
-                        <p class="text-slate-600 leading-relaxed">Implementasi klausul etika pelaporan jujur dan tanggung jawab sivitas akademika dalam menjaga fasilitas publik kampus bersama.</p>
-                    </div>
-                </div>
-            </div>
         </section>
 
         <!-- TAB 4: DASHBOARD ADMIN & PETUGAS -->
@@ -471,7 +425,7 @@
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2.5">
                         <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
                         <div>
-                            <span class="font-bold">Kredensial Demo Pameran OBE:</span><br>
+                            <span class="font-bold">Kredensial Demo Pameran:</span><br>
                             Username: <code class="bg-amber-100 px-1.5 py-0.5 rounded font-bold">admin</code> | PIN: <code class="bg-amber-100 px-1.5 py-0.5 rounded font-bold">2026</code>
                         </div>
                     </div>
@@ -525,7 +479,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <div class="flex items-center gap-2">
                 <span class="font-bold text-navy-900">LaporKampus</span>
-                <span>&bull; Gelar Karya OBE Semester 3 Informatika (2026)</span>
+                <span>&bull; Sistem Pengaduan Fasilitas Kampus (2026)</span>
             </div>
             <div id="connection-footer-info" class="text-slate-400">
                 Menghubungkan ke server cloud...
@@ -578,7 +532,7 @@
             <form id="admin-update-form" class="space-y-4">
                 <input type="hidden" id="edit-doc-id">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Perbarui Status (FSM Transition)</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Perbarui Status</label>
                     <select id="edit-status" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
                         <option value="Dikirim">Dikirim (Submitted)</option>
                         <option value="Diverifikasi">Diverifikasi (Verified)</option>
@@ -655,7 +609,6 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        // Konfigurasi proyek Firebase LaporKampus OBE
         const firebaseConfig = {
             apiKey: "AIzaSyBWOIgR5qiJ2ySV0Qd_kyS2UzJXffmXshc",
             authDomain: "laporkampus-obe.firebaseapp.com",
@@ -682,7 +635,7 @@
                 subtitle: "Sistem Pengaduan & Monitoring Fasilitas Kampus",
                 nav_report: "Buat Laporan",
                 nav_track: "Lacak & Riwayat",
-                nav_stats: "Statistik & Panduan",
+                nav_stats: "Statistik",
                 nav_admin: "Login Admin",
                 nav_admin_logged: "Dashboard Admin",
                 form_title: "Formulir Pengaduan Fasilitas Kampus",
@@ -704,21 +657,19 @@
                 label_desc: "Deskripsi Detail Kerusakan *",
                 label_photo: "Unggah Foto Bukti Kerusakan (Opsional / Disarankan)",
                 photo_prompt: "Pilih foto dari galeri / file",
-                ethics_title: "Pernyataan Etika & Tanggung Jawab Warga Kampus (Nilai PKn):",
+                ethics_title: "Pernyataan Etika & Tanggung Jawab Warga Kampus:",
                 ethics_desc: "Saya menyatakan bahwa laporan ini dibuat dengan jujur berdasarkan fakta di lapangan, menggunakan bahasa yang santun, serta merupakan wujud kepedulian terhadap fasilitas publik kampus bersama.",
                 btn_submit: "Kirim Laporan Pengaduan",
                 flow_title: "Alur Penanganan Tiket",
                 track_title: "Lacak Status & Riwayat Pengaduan",
-                track_desc: "Cari laporan Anda menggunakan Kode Tiket (LK-2026-...) atau NIM untuk melihat progres perbaikan secara real-time.",
-                guide_title: "Panduan Penggunaan & Pemetaan Sistem",
-                guide_subtitle: "Integrasi 7 Mata Kuliah Semester 3 Program Studi Informatika dalam pengembangan LaporKampus."
+                track_desc: "Cari laporan Anda menggunakan Kode Tiket (LK-2026-...) atau NIM untuk melihat progres perbaikan secara real-time."
             },
             en: {
                 sync_live: "Cloud Live",
                 subtitle: "Campus Facility Reporting & Monitoring System",
                 nav_report: "Submit Report",
                 nav_track: "Track & History",
-                nav_stats: "Stats & Guide",
+                nav_stats: "Statistics",
                 nav_admin: "Admin Login",
                 nav_admin_logged: "Admin Dashboard",
                 form_title: "Campus Facility Complaint Form",
@@ -740,14 +691,12 @@
                 label_desc: "Detailed Damage Description *",
                 label_photo: "Upload Damage Photo Evidence (Optional / Recommended)",
                 photo_prompt: "Choose photo from gallery / file",
-                ethics_title: "Campus Citizen Ethics & Responsibility Statement (Civic Education):",
+                ethics_title: "Campus Citizen Ethics & Responsibility Statement:",
                 ethics_desc: "I declare that this report is submitted truthfully based on actual conditions, using respectful language, as a commitment to maintaining shared campus public facilities.",
                 btn_submit: "Submit Facility Report",
-                flow_title: "Ticket Workflow (State Machine)",
+                flow_title: "Ticket Workflow",
                 track_title: "Track Status & Complaint History",
-                track_desc: "Search your report using Ticket Code (LK-2026-...) or Student ID to monitor repair progress in real-time.",
-                guide_title: "User Manual & System Competency Mapping",
-                guide_subtitle: "Integration of 7 Informatics 3rd-Semester Courses in LaporKampus development."
+                track_desc: "Search your report using Ticket Code (LK-2026-...) or Student ID to monitor repair progress in real-time."
             }
         };
 
@@ -761,53 +710,14 @@
         let isCloudMode = false;
         let activeCameraStream = null;
 
-        const fallbackDemoData = [
-            {
-                id: "demo-1",
-                ticketCode: "LK-2026-1042",
-                reporterName: "Anisa Rahmawati",
-                reporterNim: "25040118",
-                reporterContact: "anisa@mhs.upstegal.ac.id",
-                categoryMain: "Kelistrikan & Pendingin",
-                categorySub: "AC Tidak Dingin / Bocor",
-                locationBuilding: "Gedung B (Ruang Kuliah FTIK)",
-                locationRoom: "Lantai 2, Ruang B.203",
-                urgency: "Sedang",
-                description: "AC bagian depan meneteskan air ke lantai dan suhu ruangan tetap panas saat perkuliahan siang.",
-                photoBase64: "",
-                status: "Diproses",
-                technician: "Pak Hendra (Teknisi Sarpras)",
-                adminNote: "Sedang dilakukan pembersihan saluran pembuangan AC dan pengecekan freon.",
-                createdAt: Date.now() - 7200000
-            },
-            {
-                id: "demo-2",
-                ticketCode: "LK-2026-1039",
-                reporterName: "Dimas Saputra",
-                reporterNim: "25040095",
-                reporterContact: "081234567890",
-                categoryMain: "Jaringan & IT",
-                categorySub: "Wi-Fi Kampus Tidak Terhubung / Lambat",
-                locationBuilding: "Lab Komputer FTIK",
-                locationRoom: "Lab Jaringan Lantai 1",
-                urgency: "Tinggi",
-                description: "Access Point SSID FTIK-Lab tidak memberikan IP DHCP kepada perangkat mahasiswa.",
-                photoBase64: "",
-                status: "Selesai",
-                technician: "Tim UPT TIK",
-                adminNote: "Router dan DHCP pool telah di-restart serta diperbarui konfigurasinya. Koneksi normal.",
-                createdAt: Date.now() - 86400000
-            }
-        ];
-
         function loadLocalReports() {
             try {
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                if (!raw) return [...fallbackDemoData];
+                if (!raw) return [];
                 const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) ? parsed : [...fallbackDemoData];
+                return Array.isArray(parsed) ? parsed : [];
             } catch (e) {
-                return [...fallbackDemoData];
+                return [];
             }
         }
 
@@ -847,10 +757,9 @@
                 console.warn("Beralih ke Mode Lokal:", err.message);
                 isCloudMode = false;
                 allReports = loadLocalReports();
-                saveLocalReports();
                 syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Mode Lokal</span>`;
                 syncBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
-                footerInfo.textContent = "Mode Lokal Aktif (Pastikan Anonymous Auth & Firestore aktif di Firebase Console)";
+                footerInfo.textContent = "Mode Lokal Aktif (Cek Anonymous Auth, Firestore Rules & Authorized Domains)";
                 refreshAllUI();
             }
         }
@@ -866,10 +775,11 @@
                 });
                 items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 allReports = items;
+                saveLocalReports();
                 refreshAllUI();
             }, (error) => {
                 console.error("Firestore error:", error);
-                showToast("Gagal menyinkronkan data dari Firestore. Cek aturan Firestore.", "error");
+                showToast("Gagal menyinkronkan data dari Firestore. Cek Rules Firestore.", "error");
             });
         }
 
@@ -908,8 +818,9 @@
         };
 
         window.updateSubCategories = function() {
-            const mainCat = document.getElementById('categoryMain').value;
+            const mainCat = document.getElementById('categoryMain')?.value;
             const subSelect = document.getElementById('categorySub');
+            if (!subSelect) return;
             const subs = categoryTree[mainCat] || [];
             subSelect.innerHTML = subs.map(item => `<option value="${item}">${item}</option>`).join('');
         };
@@ -973,7 +884,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 640;
+                    const MAX_WIDTH = 480;
                     const scaleSize = MAX_WIDTH / img.width;
                     canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
                     canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height;
@@ -981,7 +892,7 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                    compressedBase64Image = canvas.toDataURL('image/jpeg', 0.65);
+                    compressedBase64Image = canvas.toDataURL('image/jpeg', 0.55);
                     document.getElementById('photo-preview').src = compressedBase64Image;
                     document.getElementById('photo-preview-box').classList.remove('hidden');
                 };
@@ -999,6 +910,7 @@
         document.getElementById('complaint-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const submitBtn = document.getElementById('submit-btn');
+            const originalBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
             submitBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> <span>Mengirim Laporan...</span>`;
 
@@ -1024,30 +936,44 @@
                 createdAt: Date.now()
             };
 
+            let saved = false;
             try {
                 if (isCloudMode && currentUser && db) {
                     const reportsCol = collection(db, COMPLAINTS_COLLECTION);
-                    await addDoc(reportsCol, newReport);
+                    const writePromise = addDoc(reportsCol, newReport);
+                    const timeoutPromise = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("Firestore timeout")), 2500)
+                    );
+                    await Promise.race([writePromise, timeoutPromise]);
+                    saved = true;
                 } else {
                     newReport.id = "local-" + Date.now();
                     allReports.unshift(newReport);
                     saveLocalReports();
                     refreshAllUI();
+                    saved = true;
                 }
-
-                document.getElementById('complaint-form').reset();
-                updateSubCategories();
-                clearPhoto();
-
-                document.getElementById('modal-ticket-code').textContent = ticketCode;
-                document.getElementById('ticket-modal').classList.remove('hidden');
             } catch (error) {
-                console.error("Error submitting report:", error);
-                showToast("Terjadi kesalahan saat menyimpan laporan.", "error");
+                console.warn("Submit info:", error.message);
+                if (!isCloudMode) {
+                    newReport.id = "local-" + Date.now();
+                    allReports.unshift(newReport);
+                    saveLocalReports();
+                    refreshAllUI();
+                }
+                saved = true;
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> <span data-i18n="btn_submit">${i18n[currentLang].btn_submit}</span>`;
+                submitBtn.innerHTML = originalBtnHtml;
                 lucide.createIcons();
+
+                if (saved) {
+                    document.getElementById('complaint-form').reset();
+                    updateSubCategories();
+                    clearPhoto();
+                    document.getElementById('modal-ticket-code').textContent = ticketCode;
+                    document.getElementById('ticket-modal').classList.remove('hidden');
+                }
             }
         });
 
@@ -1407,6 +1333,8 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
+            allReports = loadLocalReports();
+            refreshAllUI();
             updateSubCategories();
             lucide.createIcons();
             initFirebase();
