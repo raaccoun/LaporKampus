@@ -125,7 +125,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_name">Nama Lengkap *</label>
-                                <input type="text" id="reporterName" required placeholder="Contoh: Rifqi Arif Fadilah" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                <input type="text" id="reporterName" required placeholder="Contoh: Angga bakhtiar" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_nim">NIM / ID Sivitas *</label>
@@ -133,7 +133,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_contact">Email / No. WhatsApp *</label>
-                                <input type="text" id="reporterContact" required placeholder="rifqi@mhs.upstegal.ac.id" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                <input type="text" id="reporterContact" required placeholder="angga@mhs.upstegal.ac.id" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                             </div>
                         </div>
 
@@ -749,7 +749,7 @@
                         isCloudMode = true;
                         syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Cloud Aktif</span>`;
                         syncBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-                        footerInfo.textContent = `Firestore Terhubung (${firebaseConfig.projectId}) • Sinkronisasi Real-Time HP & Laptop`;
+                        footerInfo.textContent = `Firestore Terhubung (${firebaseConfig.projectId}) • Sinkronisasi Real-Time `;
                         subscribeToReports();
                     }
                 });
