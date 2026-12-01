@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaporKampus - Sistem Pengaduan & Monitoring Fasilitas Kampus</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e3a8a',
+                            900: '#0f172a',
+                            950: '#080e1e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Notification / Toast Banner -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header & Navigation -->
+    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('form')">
+                        <div class="bg-gradient-to-br from-cyan-400 to-blue-600 p-2.5 rounded-xl shadow-md shadow-cyan-500/20">
+                            <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-xl font-extrabold tracking-tight text-white">LaporKampus</h1>
+                                <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                    <span>Menghubungkan...</span>
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-300" data-i18n="subtitle">Sistem Pengaduan & Monitoring Fasilitas Kampus</p>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleLanguage()" class="md:hidden flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        <span id="lang-label-mobile">ID</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between md:justify-end gap-2 overflow-x-auto pb-1 md:pb-0">
+                    <nav class="flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/70">
+                        <button id="nav-form" onclick="switchTab('form')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap bg-blue-600 text-white shadow-sm">
+                            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                            <span data-i18n="nav_report">Buat Laporan</span>
+                        </button>
+                        <button id="nav-track" onclick="switchTab('track')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition whitespace-nowrap">
+                            <i data-lucide="search-check" class="w-4 h-4"></i>
+                            <span data-i18n="nav_track">Lacak & Riwayat</span>
+                        </button>
+                        <button id="nav-stats" onclick="switchTab('stats')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition whitespace-nowrap">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            <span data-i18n="nav_stats">Statistik & Panduan</span>
+                        </button>
+                        <button id="nav-admin" onclick="switchTab('admin')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition whitespace-nowrap">
+                            <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
+                            <span id="admin-nav-text" data-i18n="nav_admin">Login Admin</span>
+                        </button>
+                    </nav>
+
+                    <button onclick="toggleLanguage()" title="Ganti Bahasa / Switch Language" class="hidden md:flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 transition">
+                        <i data-lucide="languages" class="w-4 h-4 text-cyan-400"></i>
+                        <span id="lang-label-desktop">ID / EN</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- TAB 1: FORM PENGADUAN FASILITAS -->
+        <section id="tab-form" class="tab-section fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-navy-900 to-blue-900 px-6 py-5 text-white">
+                        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                            <i data-lucide="megaphone" class="w-5 h-5 text-cyan-400"></i>
+                            <span data-i18n="form_title">Formulir Pengaduan Fasilitas Kampus</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-blue-100 mt-1" data-i18n="form_desc">
+                            Laporkan kerusakan sarana prasarana kampus secara objektif agar segera ditindaklanjuti oleh tim teknisi.
+                        </p>
+                    </div>
+
+                    <form id="complaint-form" class="p-6 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_name">Nama Lengkap *</label>
+                                <input type="text" id="reporterName" required placeholder="Contoh: Rifqi Arif Fadilah" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_nim">NIM / ID Sivitas *</label>
+                                <input type="text" id="reporterNim" required placeholder="Contoh: 25040101" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_contact">Email / No. WhatsApp *</label>
+                                <input type="text" id="reporterContact" required placeholder="rifqi@mhs.upstegal.ac.id" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_cat_main">Kategori Utama Fasilitas *</label>
+                                <select id="categoryMain" required onchange="updateSubCategories()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                    <option value="Kelistrikan & Pendingin">Kelistrikan & Pendingin (AC/Lampu)</option>
+                                    <option value="Perangkat Kelas & Lab">Perangkat Kelas & Lab (Proyektor/PC)</option>
+                                    <option value="Jaringan & IT">Jaringan & IT (Wi-Fi/LAN/Portal)</option>
+                                    <option value="Sarana & Kebersihan">Sarana & Kebersihan (Kursi/Toilet)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_cat_sub">Sub-Kategori Perangkat *</label>
+                                <select id="categorySub" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_building">Lokasi Gedung / Area *</label>
+                                <select id="locationBuilding" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                    <option value="Gedung A (Rektorat & Administrasi)">Gedung A (Rektorat & Administrasi)</option>
+                                    <option value="Gedung B (Ruang Kuliah FTIK)">Gedung B (Ruang Kuliah FTIK)</option>
+                                    <option value="Gedung C (Ruang Kuliah Umum)">Gedung C (Ruang Kuliah Umum)</option>
+                                    <option value="Lab Komputer FTIK">Lab Komputer FTIK</option>
+                                    <option value="Perpustakaan Pusat">Perpustakaan Pusat</option>
+                                    <option value="Masjid & Area Umum Kampus">Masjid & Area Umum Kampus</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_room">Detail Ruangan / Lantai *</label>
+                                <input type="text" id="locationRoom" required placeholder="Contoh: Lantai 2, Ruang B.204" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2" data-i18n="label_urgency">Tingkat Urgensi Kerusakan *</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="urgency" value="Rendah" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 transition">
+                                        <div class="text-xs sm:text-sm font-bold" data-i18n="urg_low">Rendah</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="urg_low_desc">Tidak ganggu kuliah</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="urgency" value="Sedang" checked class="peer sr-only">
+                                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 transition">
+                                        <div class="text-xs sm:text-sm font-bold" data-i18n="urg_med">Sedang</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="urg_med_desc">Perlu segera dicek</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="urgency" value="Tinggi" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:text-rose-800 transition">
+                                        <div class="text-xs sm:text-sm font-bold" data-i18n="urg_high">Tinggi / Darurat</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="urg_high_desc">Bahaya / hentikan aktivitas</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_desc">Deskripsi Detail Kerusakan *</label>
+                            <textarea id="description" rows="3" required placeholder="Jelaskan kondisi kerusakan secara spesifik..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
+                        </div>
+
+                        <!-- Upload & Kamera Langsung -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="label_photo">Unggah Foto Bukti Kerusakan (Opsional / Disarankan)</label>
+                            <div class="space-y-2.5">
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                    <label class="flex-1 w-full flex flex-col items-center justify-center px-4 py-5 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl bg-slate-50 hover:bg-blue-50/40 cursor-pointer transition">
+                                        <i data-lucide="image-plus" class="w-7 h-7 text-blue-600 mb-1.5"></i>
+                                        <span class="text-xs sm:text-sm font-medium text-slate-700" data-i18n="photo_prompt">Pilih foto dari galeri / file</span>
+                                        <span class="text-[11px] text-slate-400 mt-0.5">JPG, PNG, WEBP (Otomatis dikompresi)</span>
+                                        <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                    </label>
+                                    <div id="photo-preview-box" class="hidden relative w-full sm:w-40 h-32 rounded-xl overflow-hidden border border-slate-300 shadow-sm bg-slate-100 shrink-0">
+                                        <img id="photo-preview" src="" alt="Preview" class="w-full h-full object-cover">
+                                        <button type="button" onclick="clearPhoto()" class="absolute top-1.5 right-1.5 bg-rose-600 text-white p-1 rounded-lg shadow hover:bg-rose-700 transition" title="Hapus foto">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" onclick="openCameraModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 transition">
+                                        <i data-lucide="camera" class="w-4 h-4"></i>
+                                        <span>Buka Kamera Langsung</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="ethicsAgreement" required class="mt-1 w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                                <div class="text-xs text-slate-700 leading-relaxed">
+                                    <span class="font-bold text-navy-900 block mb-0.5" data-i18n="ethics_title">Pernyataan Etika & Tanggung Jawab Warga Kampus (Nilai PKn):</span>
+                                    <span data-i18n="ethics_desc">Saya menyatakan bahwa laporan ini dibuat dengan jujur berdasarkan fakta di lapangan, menggunakan bahasa yang santun, serta merupakan wujud kepedulian terhadap fasilitas publik kampus bersama.</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" id="submit-btn" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span data-i18n="btn_submit">Kirim Laporan Pengaduan</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Column -->
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="text-sm font-bold text-navy-900 flex items-center gap-2 mb-3">
+                            <i data-lucide="git-merge" class="w-4 h-4 text-blue-600"></i>
+                            <span data-i18n="flow_title">Alur Penanganan Tiket</span>
+                        </h3>
+                        <ol class="relative border-l-2 border-blue-200 ml-2.5 space-y-4 text-xs">
+                            <li class="pl-4 relative">
+                                <span class="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-white absolute -left-[7px] top-0.5"></span>
+                                <p class="font-bold text-slate-800">1. Dikirim (Submitted)</p>
+                                <p class="text-slate-500 mt-0.5">Sistem menerbitkan nomor tiket otomatis <code>LK-2026-XXXX</code>.</p>
+                            </li>
+                            <li class="pl-4 relative">
+                                <span class="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-white absolute -left-[7px] top-0.5"></span>
+                                <p class="font-bold text-blue-800">2. Diverifikasi (Verified)</p>
+                                <p class="text-slate-500 mt-0.5">Admin memeriksa kelengkapan lokasi dan bukti kerusakan.</p>
+                            </li>
+                            <li class="pl-4 relative">
+                                <span class="w-3 h-3 rounded-full bg-amber-500 ring-4 ring-white absolute -left-[7px] top-0.5"></span>
+                                <p class="font-bold text-amber-800">3. Diproses (In Progress)</p>
+                                <p class="text-slate-500 mt-0.5">Petugas teknisi lapangan melakukan perbaikan sarana.</p>
+                            </li>
+                            <li class="pl-4 relative">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-white absolute -left-[7px] top-0.5"></span>
+                                <p class="font-bold text-emerald-800">4. Selesai (Resolved)</p>
+                                <p class="text-slate-500 mt-0.5">Fasilitas kembali normal & laporan ditutup beserta catatan.</p>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-navy-900 to-slate-800 rounded-2xl p-5 text-white shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Live Ringkasan Kampus</span>
+                            <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-white/10 rounded-xl p-3">
+                                <div id="mini-total" class="text-2xl font-extrabold">0</div>
+                                <div class="text-[11px] text-slate-300">Total Laporan</div>
+                            </div>
+                            <div class="bg-emerald-500/20 border border-emerald-500/30 rounded-xl p-3">
+                                <div id="mini-done" class="text-2xl font-extrabold text-emerald-300">0</div>
+                                <div class="text-[11px] text-emerald-100">Telah Selesai</div>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('track')" class="mt-4 w-full py-2 px-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-semibold text-center transition flex items-center justify-center gap-1.5">
+                            <span>Pantau Semua Laporan</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: LACAK & RIWAYAT LAPORAN -->
+        <section id="tab-track" class="tab-section hidden fade-in space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-navy-900" data-i18n="track_title">Lacak Status & Riwayat Pengaduan</h2>
+                        <p class="text-xs sm:text-sm text-slate-500" data-i18n="track_desc">Cari laporan Anda menggunakan Kode Tiket (LK-2026-...) atau NIM untuk melihat progres perbaikan secara real-time.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-6 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" id="searchInput" oninput="renderReports()" placeholder="Cari kode tiket (LK-2026-...), NIM, lokasi, atau kerusakan..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <select id="filterStatus" onchange="renderReports()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="ALL">Semua Status</option>
+                            <option value="Dikirim">Dikirim</option>
+                            <option value="Diverifikasi">Diverifikasi</option>
+                            <option value="Diproses">Diproses</option>
+                            <option value="Selesai">Selesai</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <select id="filterCategory" onchange="renderReports()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="Kelistrikan & Pendingin">Kelistrikan & Pendingin</option>
+                            <option value="Perangkat Kelas & Lab">Perangkat Kelas & Lab</option>
+                            <option value="Jaringan & IT">Jaringan & IT</option>
+                            <option value="Sarana & Kebersihan">Sarana & Kebersihan</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB 3: STATISTIK & PANDUAN SISTEM -->
+        <section id="tab-stats" class="tab-section hidden fade-in space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Total Laporan</span>
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="layers" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="stat-total" class="text-3xl font-extrabold text-navy-900">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Tercatat di sistem</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Menunggu / Verifikasi</span>
+                        <div class="p-2 bg-slate-100 text-slate-600 rounded-lg"><i data-lucide="clock" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="stat-pending" class="text-3xl font-extrabold text-slate-700">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Status Dikirim & Diverifikasi</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Sedang Diproses</span>
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i data-lucide="wrench" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="stat-process" class="text-3xl font-extrabold text-amber-600">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Penanganan teknisi</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Selesai Diperbaiki</span>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="stat-done" class="text-3xl font-extrabold text-emerald-600">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Fasilitas kembali normal</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-base font-bold text-navy-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-blue-600"></i>
+                        <span>Distribusi Laporan per Kategori Fasilitas</span>
+                    </h3>
+                    <div id="category-bars" class="space-y-4"></div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-base font-bold text-navy-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="building-2" class="w-4 h-4 text-cyan-600"></i>
+                        <span>Sebaran Laporan Berdasarkan Lokasi Gedung</span>
+                    </h3>
+                    <div id="building-bars" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="border-b border-slate-100 pb-4 mb-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Dokumentasi Akademik Gelar Karya OBE</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-navy-900 mt-1" data-i18n="guide_title">Panduan Penggunaan & Pemetaan Kompetensi Sistem</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="guide_subtitle">Integrasi 7 Mata Kuliah Semester 3 Program Studi Informatika dalam pengembangan LaporKampus.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-blue-600"></span> Matematika Diskrit
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">Penerapan <strong>Struktur Pohon (Tree)</strong> pada hierarki kategori-subkategori fasilitas, <strong>Graf</strong> keterhubungan lokasi gedung, serta <strong>Finite State Machine (FSM)</strong> pada validasi transisi status tiket.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-cyan-600"></span> Jaringan Komputer
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">Arsitektur <strong>Client-Server</strong> berbasis protokol HTTPS/WebSocket yang memungkinkan sinkronisasi database real-time lintas perangkat (PC, Laptop, Smartphone).</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Interaksi Manusia & Komputer
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">Desain antarmuka responsif (<em>mobile-first</em>), kontras warna terukur, umpan balik instan (<em>toast & modal</em>), serta kemudahan navigasi pelacakan tiket.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Sistem Operasi
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">Pengelolaan layanan proses (<em>background sync</em>), manajemen hak akses pengguna (<em>Role-Based Access Control</em> Mahasiswa vs Admin), dan kompresi berkas gambar.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-600"></span> Organisasi & Arsitektur Komputer
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">Efisiensi pemrosesan sisi klien (<em>client-side canvas image downscaling</em>) untuk menghemat penggunaan memori RAM dan bandwidth penyimpanan server.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-600"></span> Pendidikan Kewarganegaraan
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">Implementasi klausul etika pelaporan jujur dan tanggung jawab sivitas akademika dalam menjaga fasilitas publik kampus bersama.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: DASHBOARD ADMIN & PETUGAS -->
+        <section id="tab-admin" class="tab-section hidden fade-in">
+            <div id="admin-login-view" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden my-6">
+                <div class="bg-navy-900 p-6 text-white text-center">
+                    <div class="w-12 h-12 bg-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-500/30">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Portal Admin & Petugas Sarpras</h2>
+                    <p class="text-xs text-slate-300 mt-1">Masuk untuk memverifikasi laporan dan memperbarui status perbaikan.</p>
+                </div>
+
+                <form id="admin-login-form" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Username Admin</label>
+                        <input type="text" id="adminUsername" value="admin" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">PIN / Password Akses</label>
+                        <input type="password" id="adminPin" placeholder="Masukkan PIN demo..." required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2.5">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="font-bold">Kredensial Demo Pameran OBE:</span><br>
+                            Username: <code class="bg-amber-100 px-1.5 py-0.5 rounded font-bold">admin</code> | PIN: <code class="bg-amber-100 px-1.5 py-0.5 rounded font-bold">2026</code>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-navy-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Masuk Dashboard Admin</span>
+                    </button>
+                </form>
+            </div>
+
+            <div id="admin-panel-view" class="hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">Mode Administrator</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-navy-900">Manajemen Tindak Lanjut Laporan</h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Perbarui status pengerjaan, tugaskan teknisi, dan berikan catatan resmi untuk pelapor.</p>
+                    </div>
+                    <button onclick="logoutAdmin()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Keluar Admin</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Tiket & Waktu</th>
+                                    <th class="py-3.5 px-4">Pelapor</th>
+                                    <th class="py-3.5 px-4">Fasilitas & Lokasi</th>
+                                    <th class="py-3.5 px-4">Bukti</th>
+                                    <th class="py-3.5 px-4">Status Saat Ini</th>
+                                    <th class="py-3.5 px-4 text-right">Aksi Pengelolaan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-navy-900">LaporKampus</span>
+                <span>&bull; Gelar Karya OBE Semester 3 Informatika (2026)</span>
+            </div>
+            <div id="connection-footer-info" class="text-slate-400">
+                Menghubungkan ke server cloud...
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: BUKTI TIKET BERHASIL DIBUAT -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center fade-in">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="check-circle" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-navy-900">Laporan Berhasil Dikirim!</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Simpan kode tiket di bawah ini untuk memantau progres perbaikan fasilitas.</p>
+
+            <div class="my-5 bg-slate-50 border-2 border-dashed border-blue-300 rounded-xl p-4">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Nomor Tiket Pengaduan</span>
+                <div id="modal-ticket-code" class="text-2xl font-black text-blue-700 tracking-wider my-1 select-all">LK-2026-0000</div>
+                <button type="button" onclick="copyTicketCode()" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Salin Kode Tiket</span>
+                </button>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="closeTicketModal()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs sm:text-sm transition">
+                    Tutup
+                </button>
+                <button type="button" onclick="closeTicketModal(); switchTab('track');" class="flex-1 py-2.5 px-4 bg-navy-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs sm:text-sm transition">
+                    Lacak Laporan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: UPDATE STATUS OLEH ADMIN -->
+    <div id="admin-edit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-navy-900">Tindak Lanjut Laporan</h3>
+                    <p id="edit-modal-ticket" class="text-xs font-bold text-blue-600">LK-2026-XXXX</p>
+                </div>
+                <button onclick="closeAdminEditModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="admin-update-form" class="space-y-4">
+                <input type="hidden" id="edit-doc-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Perbarui Status (FSM Transition)</label>
+                    <select id="edit-status" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="Dikirim">Dikirim (Submitted)</option>
+                        <option value="Diverifikasi">Diverifikasi (Verified)</option>
+                        <option value="Diproses">Diproses (In Progress)</option>
+                        <option value="Selesai">Selesai (Resolved)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Petugas / Teknisi Penanggung Jawab</label>
+                    <input type="text" id="edit-technician" placeholder="Contoh: Tim Sarpras / Pak Budi (Teknisi AC)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Catatan Tindak Lanjut Resmi</label>
+                    <textarea id="edit-note" rows="3" placeholder="Tuliskan hasil pengecekan atau keterangan perbaikan..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminEditModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: KONFIRMASI HAPUS LAPORAN -->
+    <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center fade-in">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-navy-900">Hapus Laporan Ini?</h3>
+            <p class="text-xs text-slate-500 mt-1">Tindakan ini akan menghapus data laporan secara permanen dari database.</p>
+            <input type="hidden" id="delete-target-id">
+            <div class="flex gap-2 mt-5">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Batal</button>
+                <button type="button" onclick="confirmDeleteReport()" class="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PREVIEW FOTO FULLSCREEN -->
+    <div id="image-lightbox-modal" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out">
+        <img id="lightbox-img" src="" alt="Bukti Kerusakan" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl border border-white/10">
+    </div>
+
+    <!-- MODAL 5: KAMERA LANGSUNG -->
+    <div id="cameraModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 fade-in">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <span class="text-sm font-bold text-navy-900">Ambil Foto Bukti Kerusakan</span>
+                <button type="button" onclick="closeCameraModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+            </div>
+            <div class="bg-black aspect-video flex items-center justify-center overflow-hidden">
+                <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+                <canvas id="cameraCanvas" class="hidden"></canvas>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 flex items-center justify-end gap-2">
+                <button type="button" onclick="closeCameraModal()" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100">Batal</button>
+                <button type="button" onclick="captureCameraPhoto()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700">Jepret Foto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION LOGIC & FIREBASE REALTIME INTEGRATION -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        // Konfigurasi proyek Firebase LaporKampus OBE
+        const firebaseConfig = {
+            apiKey: "AIzaSyBWOIgR5qiJ2ySV0Qd_kyS2UzJXffmXshc",
+            authDomain: "laporkampus-obe.firebaseapp.com",
+            projectId: "laporkampus-obe",
+            storageBucket: "laporkampus-obe.firebasestorage.app",
+            messagingSenderId: "166389770121",
+            appId: "1:166389770121:web:0c646c7485928b8a32a358",
+            measurementId: "G-D09Q8RPZ8F"
+        };
+
+        const COMPLAINTS_COLLECTION = "complaints";
+        const LOCAL_STORAGE_KEY = "laporkampus_reports_v1";
+
+        const categoryTree = {
+            "Kelistrikan & Pendingin": ["AC Tidak Dingin / Bocor", "Lampu Mati / Berkedip", "Stopkontak / Saklar Rusak", "Kipas Angin Bermasalah"],
+            "Perangkat Kelas & Lab": ["Proyektor / LCD Buram atau Mati", "PC / Komputer Lab Error", "Kabel HDMI / VGA Rusak", "Sound System / Mic Kelas"],
+            "Jaringan & IT": ["Wi-Fi Kampus Tidak Terhubung / Lambat", "Kabel LAN Putus", "Access Point Mati", "Kendala Akses Portal Akademik"],
+            "Sarana & Kebersihan": ["Kursi / Meja Kuliah Rusak", "Fasilitas Toilet / Air Mati", "Pintu / Kunci / Jendela Rusak", "Kebersihan Ruang Kelas"]
+        };
+
+        const i18n = {
+            id: {
+                sync_live: "Cloud Aktif",
+                subtitle: "Sistem Pengaduan & Monitoring Fasilitas Kampus",
+                nav_report: "Buat Laporan",
+                nav_track: "Lacak & Riwayat",
+                nav_stats: "Statistik & Panduan",
+                nav_admin: "Login Admin",
+                nav_admin_logged: "Dashboard Admin",
+                form_title: "Formulir Pengaduan Fasilitas Kampus",
+                form_desc: "Laporkan kerusakan sarana prasarana kampus secara objektif agar segera ditindaklanjuti oleh tim teknisi.",
+                label_name: "Nama Lengkap *",
+                label_nim: "NIM / ID Sivitas *",
+                label_contact: "Email / No. WhatsApp *",
+                label_cat_main: "Kategori Utama Fasilitas *",
+                label_cat_sub: "Sub-Kategori Perangkat *",
+                label_building: "Lokasi Gedung / Area *",
+                label_room: "Detail Ruangan / Lantai *",
+                label_urgency: "Tingkat Urgensi Kerusakan *",
+                urg_low: "Rendah",
+                urg_low_desc: "Tidak ganggu kuliah",
+                urg_med: "Sedang",
+                urg_med_desc: "Perlu segera dicek",
+                urg_high: "Tinggi / Darurat",
+                urg_high_desc: "Bahaya / hentikan aktivitas",
+                label_desc: "Deskripsi Detail Kerusakan *",
+                label_photo: "Unggah Foto Bukti Kerusakan (Opsional / Disarankan)",
+                photo_prompt: "Pilih foto dari galeri / file",
+                ethics_title: "Pernyataan Etika & Tanggung Jawab Warga Kampus (Nilai PKn):",
+                ethics_desc: "Saya menyatakan bahwa laporan ini dibuat dengan jujur berdasarkan fakta di lapangan, menggunakan bahasa yang santun, serta merupakan wujud kepedulian terhadap fasilitas publik kampus bersama.",
+                btn_submit: "Kirim Laporan Pengaduan",
+                flow_title: "Alur Penanganan Tiket",
+                track_title: "Lacak Status & Riwayat Pengaduan",
+                track_desc: "Cari laporan Anda menggunakan Kode Tiket (LK-2026-...) atau NIM untuk melihat progres perbaikan secara real-time.",
+                guide_title: "Panduan Penggunaan & Pemetaan Sistem",
+                guide_subtitle: "Integrasi 7 Mata Kuliah Semester 3 Program Studi Informatika dalam pengembangan LaporKampus."
+            },
+            en: {
+                sync_live: "Cloud Live",
+                subtitle: "Campus Facility Reporting & Monitoring System",
+                nav_report: "Submit Report",
+                nav_track: "Track & History",
+                nav_stats: "Stats & Guide",
+                nav_admin: "Admin Login",
+                nav_admin_logged: "Admin Dashboard",
+                form_title: "Campus Facility Complaint Form",
+                form_desc: "Report damaged campus infrastructure objectively so our technical team can resolve it promptly.",
+                label_name: "Full Name *",
+                label_nim: "Student / Staff ID (NIM) *",
+                label_contact: "Email / WhatsApp Number *",
+                label_cat_main: "Main Facility Category *",
+                label_cat_sub: "Device Sub-Category *",
+                label_building: "Building / Area Location *",
+                label_room: "Room / Floor Details *",
+                label_urgency: "Damage Urgency Level *",
+                urg_low: "Low",
+                urg_low_desc: "Minor inconvenience",
+                urg_med: "Medium",
+                urg_med_desc: "Needs prompt check",
+                urg_high: "High / Emergency",
+                urg_high_desc: "Hazard / halts classes",
+                label_desc: "Detailed Damage Description *",
+                label_photo: "Upload Damage Photo Evidence (Optional / Recommended)",
+                photo_prompt: "Choose photo from gallery / file",
+                ethics_title: "Campus Citizen Ethics & Responsibility Statement (Civic Education):",
+                ethics_desc: "I declare that this report is submitted truthfully based on actual conditions, using respectful language, as a commitment to maintaining shared campus public facilities.",
+                btn_submit: "Submit Facility Report",
+                flow_title: "Ticket Workflow (State Machine)",
+                track_title: "Track Status & Complaint History",
+                track_desc: "Search your report using Ticket Code (LK-2026-...) or Student ID to monitor repair progress in real-time.",
+                guide_title: "User Manual & System Competency Mapping",
+                guide_subtitle: "Integration of 7 Informatics 3rd-Semester Courses in LaporKampus development."
+            }
+        };
+
+        let currentLang = 'id';
+        let compressedBase64Image = "";
+        let isAdminLoggedIn = false;
+        let allReports = [];
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudMode = false;
+        let activeCameraStream = null;
+
+        const fallbackDemoData = [
+            {
+                id: "demo-1",
+                ticketCode: "LK-2026-1042",
+                reporterName: "Anisa Rahmawati",
+                reporterNim: "25040118",
+                reporterContact: "anisa@mhs.upstegal.ac.id",
+                categoryMain: "Kelistrikan & Pendingin",
+                categorySub: "AC Tidak Dingin / Bocor",
+                locationBuilding: "Gedung B (Ruang Kuliah FTIK)",
+                locationRoom: "Lantai 2, Ruang B.203",
+                urgency: "Sedang",
+                description: "AC bagian depan meneteskan air ke lantai dan suhu ruangan tetap panas saat perkuliahan siang.",
+                photoBase64: "",
+                status: "Diproses",
+                technician: "Pak Hendra (Teknisi Sarpras)",
+                adminNote: "Sedang dilakukan pembersihan saluran pembuangan AC dan pengecekan freon.",
+                createdAt: Date.now() - 7200000
+            },
+            {
+                id: "demo-2",
+                ticketCode: "LK-2026-1039",
+                reporterName: "Dimas Saputra",
+                reporterNim: "25040095",
+                reporterContact: "081234567890",
+                categoryMain: "Jaringan & IT",
+                categorySub: "Wi-Fi Kampus Tidak Terhubung / Lambat",
+                locationBuilding: "Lab Komputer FTIK",
+                locationRoom: "Lab Jaringan Lantai 1",
+                urgency: "Tinggi",
+                description: "Access Point SSID FTIK-Lab tidak memberikan IP DHCP kepada perangkat mahasiswa.",
+                photoBase64: "",
+                status: "Selesai",
+                technician: "Tim UPT TIK",
+                adminNote: "Router dan DHCP pool telah di-restart serta diperbarui konfigurasinya. Koneksi normal.",
+                createdAt: Date.now() - 86400000
+            }
+        ];
+
+        function loadLocalReports() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return [...fallbackDemoData];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...fallbackDemoData];
+            } catch (e) {
+                return [...fallbackDemoData];
+            }
+        }
+
+        function saveLocalReports() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allReports));
+            } catch (e) {
+                showToast("Penyimpanan lokal penuh.", "error");
+            }
+        }
+
+        async function initFirebase() {
+            const footerInfo = document.getElementById('connection-footer-info');
+            const syncBadge = document.getElementById('sync-badge');
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                if (location.protocol === "http:" || location.protocol === "https:") {
+                    try { getAnalytics(app); } catch (_) {}
+                }
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                await signInAnonymously(auth);
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        isCloudMode = true;
+                        syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Cloud Aktif</span>`;
+                        syncBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                        footerInfo.textContent = `Firestore Terhubung (${firebaseConfig.projectId}) • Sinkronisasi Real-Time HP & Laptop`;
+                        subscribeToReports();
+                    }
+                });
+            } catch (err) {
+                console.warn("Beralih ke Mode Lokal:", err.message);
+                isCloudMode = false;
+                allReports = loadLocalReports();
+                saveLocalReports();
+                syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Mode Lokal</span>`;
+                syncBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
+                footerInfo.textContent = "Mode Lokal Aktif (Pastikan Anonymous Auth & Firestore aktif di Firebase Console)";
+                refreshAllUI();
+            }
+        }
+
+        function subscribeToReports() {
+            if (!currentUser || !db) return;
+            const reportsCol = collection(db, COMPLAINTS_COLLECTION);
+
+            onSnapshot(reportsCol, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                allReports = items;
+                refreshAllUI();
+            }, (error) => {
+                console.error("Firestore error:", error);
+                showToast("Gagal menyinkronkan data dari Firestore. Cek aturan Firestore.", "error");
+            });
+        }
+
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-700/50');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-700/50');
+                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.toggleLanguage = function() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            document.getElementById('lang-label-mobile').textContent = currentLang.toUpperCase();
+            document.getElementById('lang-label-desktop').textContent = currentLang === 'id' ? 'ID / EN' : 'EN / ID';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.textContent = i18n[currentLang][key];
+                }
+            });
+
+            const adminNavText = document.getElementById('admin-nav-text');
+            adminNavText.textContent = isAdminLoggedIn ? i18n[currentLang].nav_admin_logged : i18n[currentLang].nav_admin;
+            showToast(currentLang === 'id' ? "Bahasa diubah ke Indonesia" : "Language switched to English", "info");
+        };
+
+        window.updateSubCategories = function() {
+            const mainCat = document.getElementById('categoryMain').value;
+            const subSelect = document.getElementById('categorySub');
+            const subs = categoryTree[mainCat] || [];
+            subSelect.innerHTML = subs.map(item => `<option value="${item}">${item}</option>`).join('');
+        };
+
+        window.openCameraModal = async function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast("Kamera memerlukan HTTPS (GitHub Pages) atau localhost.", "error");
+                return;
+            }
+            try {
+                activeCameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: "environment" } },
+                    audio: false
+                });
+                const video = document.getElementById("cameraVideo");
+                video.srcObject = activeCameraStream;
+                document.getElementById("cameraModal").classList.remove("hidden");
+            } catch (err) {
+                showToast("Kamera gagal dibuka. Izinkan akses kamera di browser.", "error");
+            }
+        };
+
+        window.captureCameraPhoto = function() {
+            const video = document.getElementById("cameraVideo");
+            const canvas = document.getElementById("cameraCanvas");
+            if (!video.videoWidth || !video.videoHeight) return;
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const file = new File([blob], `kamera-${Date.now()}.jpg`, { type: "image/jpeg" });
+                const input = document.getElementById("photoInput");
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+
+                window.handleImageUpload({ target: input });
+                window.closeCameraModal();
+            }, "image/jpeg", 0.85);
+        };
+
+        window.closeCameraModal = function() {
+            if (activeCameraStream) {
+                activeCameraStream.getTracks().forEach(track => track.stop());
+                activeCameraStream = null;
+            }
+            const video = document.getElementById("cameraVideo");
+            if (video) video.srcObject = null;
+            document.getElementById("cameraModal").classList.add("hidden");
+        };
+
+        window.handleImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 640;
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
+                    canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    compressedBase64Image = canvas.toDataURL('image/jpeg', 0.65);
+                    document.getElementById('photo-preview').src = compressedBase64Image;
+                    document.getElementById('photo-preview-box').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearPhoto = function() {
+            compressedBase64Image = "";
+            document.getElementById('photoInput').value = "";
+            document.getElementById('photo-preview-box').classList.add('hidden');
+        };
+
+        document.getElementById('complaint-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> <span>Mengirim Laporan...</span>`;
+
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            const ticketCode = `LK-2026-${randomNum}`;
+            const urgencyVal = document.querySelector('input[name="urgency"]:checked')?.value || 'Sedang';
+
+            const newReport = {
+                ticketCode,
+                reporterName: document.getElementById('reporterName').value.trim(),
+                reporterNim: document.getElementById('reporterNim').value.trim(),
+                reporterContact: document.getElementById('reporterContact').value.trim(),
+                categoryMain: document.getElementById('categoryMain').value,
+                categorySub: document.getElementById('categorySub').value,
+                locationBuilding: document.getElementById('locationBuilding').value,
+                locationRoom: document.getElementById('locationRoom').value.trim(),
+                urgency: urgencyVal,
+                description: document.getElementById('description').value.trim(),
+                photoBase64: compressedBase64Image,
+                status: "Dikirim",
+                technician: "-",
+                adminNote: "Laporan telah diterima sistem dan menunggu verifikasi petugas.",
+                createdAt: Date.now()
+            };
+
+            try {
+                if (isCloudMode && currentUser && db) {
+                    const reportsCol = collection(db, COMPLAINTS_COLLECTION);
+                    await addDoc(reportsCol, newReport);
+                } else {
+                    newReport.id = "local-" + Date.now();
+                    allReports.unshift(newReport);
+                    saveLocalReports();
+                    refreshAllUI();
+                }
+
+                document.getElementById('complaint-form').reset();
+                updateSubCategories();
+                clearPhoto();
+
+                document.getElementById('modal-ticket-code').textContent = ticketCode;
+                document.getElementById('ticket-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error("Error submitting report:", error);
+                showToast("Terjadi kesalahan saat menyimpan laporan.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> <span data-i18n="btn_submit">${i18n[currentLang].btn_submit}</span>`;
+                lucide.createIcons();
+            }
+        });
+
+        window.copyTicketCode = function() {
+            const code = document.getElementById('modal-ticket-code').textContent;
+            navigator.clipboard?.writeText(code);
+            showToast(`Kode tiket ${code} berhasil disalin!`, "success");
+        };
+
+        window.closeTicketModal = function() {
+            document.getElementById('ticket-modal').classList.add('hidden');
+        };
+
+        function getStatusBadge(status) {
+            const map = {
+                "Dikirim": "bg-slate-100 text-slate-700 border-slate-300",
+                "Diverifikasi": "bg-blue-50 text-blue-700 border-blue-200",
+                "Diproses": "bg-amber-50 text-amber-700 border-amber-200",
+                "Selesai": "bg-emerald-50 text-emerald-700 border-emerald-200"
+            };
+            const cls = map[status] || map["Dikirim"];
+            return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${cls}">${status}</span>`;
+        }
+
+        function getUrgencyBadge(urgency) {
+            if (urgency === "Tinggi") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Urgensi Tinggi</span>`;
+            if (urgency === "Sedang") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700">Urgensi Sedang</span>`;
+            return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Urgensi Rendah</span>`;
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return "-";
+            const d = new Date(timestamp);
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        window.renderReports = function() {
+            const grid = document.getElementById('reports-grid');
+            const keyword = (document.getElementById('searchInput')?.value || "").toLowerCase();
+            const statusFilter = document.getElementById('filterStatus')?.value || "ALL";
+            const catFilter = document.getElementById('filterCategory')?.value || "ALL";
+
+            const filtered = allReports.filter(item => {
+                const matchKeyword =
+                    (item.ticketCode || "").toLowerCase().includes(keyword) ||
+                    (item.reporterNim || "").toLowerCase().includes(keyword) ||
+                    (item.reporterName || "").toLowerCase().includes(keyword) ||
+                    (item.locationBuilding || "").toLowerCase().includes(keyword) ||
+                    (item.locationRoom || "").toLowerCase().includes(keyword) ||
+                    (item.description || "").toLowerCase().includes(keyword);
+
+                const matchStatus = statusFilter === "ALL" || item.status === statusFilter;
+                const matchCat = catFilter === "ALL" || item.categoryMain === catFilter;
+                return matchKeyword && matchStatus && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <i data-lucide="folder-search" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                        <p class="text-sm font-bold text-slate-700">Tidak ada laporan ditemukan</p>
+                        <p class="text-xs text-slate-400 mt-1">Coba ubah kata kunci pencarian atau filter status di atas.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                    <div>
+                        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">${item.ticketCode}</span>
+                            ${getStatusBadge(item.status)}
+                        </div>
+
+                        ${item.photoBase64 ? `
+                            <div onclick="openLightbox('${item.photoBase64}')" class="h-40 w-full bg-slate-100 overflow-hidden cursor-zoom-in relative group">
+                                <img src="${item.photoBase64}" alt="Bukti kerusakan" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <span class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[10px] px-2 py-0.5 rounded-md">Klik perbesar</span>
+                            </div>
+                        ` : ''}
+
+                        <div class="p-5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-cyan-700 uppercase tracking-wide">${item.categoryMain}</span>
+                                ${getUrgencyBadge(item.urgency)}
+                            </div>
+
+                            <h3 class="text-sm font-bold text-navy-900 leading-snug">${item.categorySub}</h3>
+
+                            <div class="text-xs text-slate-600 space-y-1">
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                    <span>${item.locationBuilding} &bull; <strong>${item.locationRoom}</strong></span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                    <span>Pelapor: ${item.reporterName} (${item.reporterNim})</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                    <span>${formatDate(item.createdAt)}</span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
+                                "${item.description}"
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-3.5 bg-blue-50/50 border-t border-slate-100 text-xs">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-navy-900 mb-1">
+                            <span>Tanggapan Petugas:</span>
+                            <span class="text-blue-700">${item.technician || '-'}</span>
+                        </div>
+                        <p class="text-slate-600 text-[11px] leading-relaxed">${item.adminNote || 'Menunggu verifikasi.'}</p>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        };
+
+        function renderStatistics() {
+            const total = allReports.length;
+            const pending = allReports.filter(r => r.status === 'Dikirim' || r.status === 'Diverifikasi').length;
+            const process = allReports.filter(r => r.status === 'Diproses').length;
+            const done = allReports.filter(r => r.status === 'Selesai').length;
+
+            document.getElementById('mini-total').textContent = total;
+            document.getElementById('mini-done').textContent = done;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-process').textContent = process;
+            document.getElementById('stat-done').textContent = done;
+
+            const categories = Object.keys(categoryTree);
+            document.getElementById('category-bars').innerHTML = categories.map(cat => {
+                const count = allReports.filter(r => r.categoryMain === cat).length;
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">${cat}</span>
+                            <span class="text-navy-900">${count} laporan (${pct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-gradient-to-r from-blue-600 to-cyan-500 h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const buildings = [
+                "Gedung A (Rektorat & Administrasi)",
+                "Gedung B (Ruang Kuliah FTIK)",
+                "Gedung C (Ruang Kuliah Umum)",
+                "Lab Komputer FTIK",
+                "Perpustakaan Pusat",
+                "Masjid & Area Umum Kampus"
+            ];
+            document.getElementById('building-bars').innerHTML = buildings.map(bld => {
+                const count = allReports.filter(r => r.locationBuilding === bld).length;
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700 truncate pr-2">${bld}</span>
+                            <span class="text-navy-900 shrink-0">${count} (${pct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-table-body');
+            if (allReports.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Belum ada data laporan masuk.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allReports.map(item => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 px-4 align-top">
+                        <div class="font-mono text-xs font-extrabold text-blue-700">${item.ticketCode}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${formatDate(item.createdAt)}</div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <div class="font-semibold text-slate-800 text-xs">${item.reporterName}</div>
+                        <div class="text-[11px] text-slate-500">NIM: ${item.reporterNim}</div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top max-w-xs">
+                        <div class="font-bold text-navy-900 text-xs">${item.categorySub}</div>
+                        <div class="text-[11px] text-slate-600">${item.locationBuilding} (${item.locationRoom})</div>
+                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">"${item.description}"</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        ${item.photoBase64
+                            ? `<img src="${item.photoBase64}" onclick="openLightbox('${item.photoBase64}')" class="w-12 h-12 rounded-lg object-cover border border-slate-200 cursor-zoom-in">`
+                            : `<span class="text-[11px] text-slate-400 italic">Tanpa foto</span>`
+                        }
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        ${getStatusBadge(item.status)}
+                        <div class="text-[11px] text-slate-500 mt-1">Teknisi: ${item.technician || '-'}</div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1.5">
+                        <button onclick="openAdminEditModal('${item.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            <span>Proses</span>
+                        </button>
+                        <button onclick="openDeleteModal('${item.id}')" class="inline-flex items-center p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg border border-rose-200 transition" title="Hapus laporan">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function refreshAllUI() {
+            renderReports();
+            renderStatistics();
+            renderAdminTable();
+        }
+
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUsername').value.trim();
+            const pin = document.getElementById('adminPin').value.trim();
+
+            if (user === 'admin' && pin === '2026') {
+                isAdminLoggedIn = true;
+                document.getElementById('admin-login-view').classList.add('hidden');
+                document.getElementById('admin-panel-view').classList.remove('hidden');
+                document.getElementById('admin-nav-text').textContent = i18n[currentLang].nav_admin_logged;
+                showToast("Login Admin berhasil! Selamat datang di Dashboard Sarpras.", "success");
+            } else {
+                showToast("Username atau PIN salah! Gunakan admin / 2026.", "error");
+            }
+        });
+
+        window.logoutAdmin = function() {
+            isAdminLoggedIn = false;
+            document.getElementById('adminPin').value = '';
+            document.getElementById('admin-panel-view').classList.add('hidden');
+            document.getElementById('admin-login-view').classList.remove('hidden');
+            document.getElementById('admin-nav-text').textContent = i18n[currentLang].nav_admin;
+            showToast("Anda telah keluar dari mode Admin.", "info");
+        };
+
+        window.openAdminEditModal = function(docId) {
+            const target = allReports.find(r => r.id === docId);
+            if (!target) return;
+
+            document.getElementById('edit-doc-id').value = target.id;
+            document.getElementById('edit-modal-ticket').textContent = `${target.ticketCode} — ${target.categorySub}`;
+            document.getElementById('edit-status').value = target.status;
+            document.getElementById('edit-technician').value = target.technician === '-' ? '' : (target.technician || '');
+            document.getElementById('edit-note').value = target.adminNote || '';
+            document.getElementById('admin-edit-modal').classList.remove('hidden');
+        };
+
+        window.closeAdminEditModal = function() {
+            document.getElementById('admin-edit-modal').classList.add('hidden');
+        };
+
+        document.getElementById('admin-update-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const docId = document.getElementById('edit-doc-id').value;
+            const newStatus = document.getElementById('edit-status').value;
+            const newTech = document.getElementById('edit-technician').value.trim() || '-';
+            const newNote = document.getElementById('edit-note').value.trim();
+
+            try {
+                if (isCloudMode && currentUser && db) {
+                    const docRef = doc(db, COMPLAINTS_COLLECTION, docId);
+                    await updateDoc(docRef, {
+                        status: newStatus,
+                        technician: newTech,
+                        adminNote: newNote
+                    });
+                } else {
+                    const idx = allReports.findIndex(r => r.id === docId);
+                    if (idx !== -1) {
+                        allReports[idx].status = newStatus;
+                        allReports[idx].technician = newTech;
+                        allReports[idx].adminNote = newNote;
+                        saveLocalReports();
+                        refreshAllUI();
+                    }
+                }
+                closeAdminEditModal();
+                showToast(`Status tiket berhasil diperbarui menjadi "${newStatus}".`, "success");
+            } catch (err) {
+                console.error("Update error:", err);
+                showToast("Gagal memperbarui data.", "error");
+            }
+        });
+
+        window.openDeleteModal = function(docId) {
+            document.getElementById('delete-target-id').value = docId;
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        };
+
+        window.confirmDeleteReport = async function() {
+            const docId = document.getElementById('delete-target-id').value;
+            try {
+                if (isCloudMode && currentUser && db) {
+                    const docRef = doc(db, COMPLAINTS_COLLECTION, docId);
+                    await deleteDoc(docRef);
+                } else {
+                    allReports = allReports.filter(r => r.id !== docId);
+                    saveLocalReports();
+                    refreshAllUI();
+                }
+                closeDeleteModal();
+                showToast("Laporan berhasil dihapus.", "info");
+            } catch (err) {
+                console.error("Delete error:", err);
+                showToast("Gagal menghapus laporan.", "error");
+            }
+        };
+
+        window.openLightbox = function(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('image-lightbox-modal').classList.remove('hidden');
+        };
+
+        window.showToast = function(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: "bg-emerald-900 text-emerald-50 border-emerald-700",
+                error: "bg-rose-900 text-rose-50 border-rose-700",
+                info: "bg-navy-900 text-white border-slate-700"
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSubCategories();
+            lucide.createIcons();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
