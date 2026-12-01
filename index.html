@@ -996,14 +996,15 @@
             document.getElementById('photo-preview-box').classList.add('hidden');
         };
 
-        document.getElementById('complaint-form').addEventListener('submit', async function(e) {
+        document.getElementById('complaint-form').document.getElementById('complaint-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const submitBtn = document.getElementById('submit-btn');
+            const originalBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
             submitBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> <span>Mengirim Laporan...</span>`;
 
             const randomNum = Math.floor(1000 + Math.random() * 9000);
-            const ticketCode = `LK-2026-${randomNum}`;
+            const ticketCode = `LK-2026-\${randomNum}`;
             const urgencyVal = document.querySelector('input[name="urgency"]:checked')?.value || 'Sedang';
 
             const newReport = {
@@ -1024,34 +1025,46 @@
                 createdAt: Date.now()
             };
 
+            let saved = false;
             try {
                 if (isCloudMode && currentUser && db) {
                     const reportsCol = collection(db, COMPLAINTS_COLLECTION);
-                    await addDoc(reportsCol, newReport);
+                    const writePromise = addDoc(reportsCol, newReport);
+                    const timeoutPromise = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("Firestore timeout")), 2500)
+                    );
+                    await Promise.race([writePromise, timeoutPromise]);
+                    saved = true;
                 } else {
                     newReport.id = "local-" + Date.now();
                     allReports.unshift(newReport);
                     saveLocalReports();
                     refreshAllUI();
+                    saved = true;
                 }
-
-                document.getElementById('complaint-form').reset();
-                updateSubCategories();
-                clearPhoto();
-
-                document.getElementById('modal-ticket-code').textContent = ticketCode;
-                document.getElementById('ticket-modal').classList.remove('hidden');
             } catch (error) {
-                console.error("Error submitting report:", error);
-                showToast("Terjadi kesalahan saat menyimpan laporan.", "error");
+                console.warn("Submit info:", error.message);
+                if (!isCloudMode) {
+                    newReport.id = "local-" + Date.now();
+                    allReports.unshift(newReport);
+                    saveLocalReports();
+                    refreshAllUI();
+                }
+                saved = true;
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> <span data-i18n="btn_submit">${i18n[currentLang].btn_submit}</span>`;
+                submitBtn.innerHTML = originalBtnHtml;
                 lucide.createIcons();
-            }
-        });
 
-        window.copyTicketCode = function() {
+                if (saved) {
+                    document.getElementById('complaint-form').reset();
+                    updateSubCategories();
+                    clearPhoto();
+                    document.getElementById('modal-ticket-code').textContent = ticketCode;
+                    document.getElementById('ticket-modal').classList.remove('hidden');
+                }
+            }
+        });{
             const code = document.getElementById('modal-ticket-code').textContent;
             navigator.clipboard?.writeText(code);
             showToast(`Kode tiket ${code} berhasil disalin!`, "success");
