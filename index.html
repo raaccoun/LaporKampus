@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LaporKampus - Sistem Pengaduan & Monitoring Fasilitas Kampus</title>
-    <link rel="icon" href="data:,">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -656,6 +655,7 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+        // Konfigurasi proyek Firebase LaporKampus OBE
         const firebaseConfig = {
             apiKey: "AIzaSyBWOIgR5qiJ2ySV0Qd_kyS2UzJXffmXshc",
             authDomain: "laporkampus-obe.firebaseapp.com",
@@ -850,7 +850,7 @@
                 saveLocalReports();
                 syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Mode Lokal</span>`;
                 syncBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
-                footerInfo.textContent = "Mode Lokal Aktif (Cek koneksi internet atau Authorized Domains di Firebase)";
+                footerInfo.textContent = "Mode Lokal Aktif (Pastikan Anonymous Auth & Firestore aktif di Firebase Console)";
                 refreshAllUI();
             }
         }
@@ -866,11 +866,10 @@
                 });
                 items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 allReports = items;
-                saveLocalReports();
                 refreshAllUI();
             }, (error) => {
                 console.error("Firestore error:", error);
-                showToast("Gagal menyinkronkan data dari Firestore. Cek Rules Firestore.", "error");
+                showToast("Gagal menyinkronkan data dari Firestore. Cek aturan Firestore.", "error");
             });
         }
 
@@ -909,9 +908,8 @@
         };
 
         window.updateSubCategories = function() {
-            const mainCat = document.getElementById('categoryMain')?.value;
+            const mainCat = document.getElementById('categoryMain').value;
             const subSelect = document.getElementById('categorySub');
-            if (!subSelect) return;
             const subs = categoryTree[mainCat] || [];
             subSelect.innerHTML = subs.map(item => `<option value="${item}">${item}</option>`).join('');
         };
@@ -975,7 +973,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 480;
+                    const MAX_WIDTH = 640;
                     const scaleSize = MAX_WIDTH / img.width;
                     canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
                     canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height;
@@ -983,7 +981,7 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                    compressedBase64Image = canvas.toDataURL('image/jpeg', 0.55);
+                    compressedBase64Image = canvas.toDataURL('image/jpeg', 0.65);
                     document.getElementById('photo-preview').src = compressedBase64Image;
                     document.getElementById('photo-preview-box').classList.remove('hidden');
                 };
@@ -1001,7 +999,6 @@
         document.getElementById('complaint-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const submitBtn = document.getElementById('submit-btn');
-            const originalBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
             submitBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> <span>Mengirim Laporan...</span>`;
 
@@ -1027,44 +1024,30 @@
                 createdAt: Date.now()
             };
 
-            let saved = false;
             try {
                 if (isCloudMode && currentUser && db) {
                     const reportsCol = collection(db, COMPLAINTS_COLLECTION);
-                    const writePromise = addDoc(reportsCol, newReport);
-                    const timeoutPromise = new Promise((_, reject) =>
-                        setTimeout(() => reject(new Error("Firestore timeout")), 2500)
-                    );
-                    await Promise.race([writePromise, timeoutPromise]);
-                    saved = true;
+                    await addDoc(reportsCol, newReport);
                 } else {
                     newReport.id = "local-" + Date.now();
                     allReports.unshift(newReport);
                     saveLocalReports();
                     refreshAllUI();
-                    saved = true;
                 }
+
+                document.getElementById('complaint-form').reset();
+                updateSubCategories();
+                clearPhoto();
+
+                document.getElementById('modal-ticket-code').textContent = ticketCode;
+                document.getElementById('ticket-modal').classList.remove('hidden');
             } catch (error) {
-                console.warn("Submit info:", error.message);
-                if (!isCloudMode) {
-                    newReport.id = "local-" + Date.now();
-                    allReports.unshift(newReport);
-                    saveLocalReports();
-                    refreshAllUI();
-                }
-                saved = true;
+                console.error("Error submitting report:", error);
+                showToast("Terjadi kesalahan saat menyimpan laporan.", "error");
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnHtml;
+                submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> <span data-i18n="btn_submit">${i18n[currentLang].btn_submit}</span>`;
                 lucide.createIcons();
-
-                if (saved) {
-                    document.getElementById('complaint-form').reset();
-                    updateSubCategories();
-                    clearPhoto();
-                    document.getElementById('modal-ticket-code').textContent = ticketCode;
-                    document.getElementById('ticket-modal').classList.remove('hidden');
-                }
             }
         });
 
@@ -1424,8 +1407,6 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
-            allReports = loadLocalReports();
-            refreshAllUI();
             updateSubCategories();
             lucide.createIcons();
             initFirebase();
